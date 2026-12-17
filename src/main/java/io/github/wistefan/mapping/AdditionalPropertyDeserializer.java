@@ -4,8 +4,10 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import org.fiware.ngsi.model.*;
 import tools.jackson.core.JsonParser;
 import tools.jackson.core.JsonToken;
+import tools.jackson.databind.BeanProperty;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.JavaType;
+import tools.jackson.databind.jsontype.TypeDeserializer;
 import tools.jackson.databind.jsontype.TypeIdResolver;
 import tools.jackson.databind.jsontype.impl.AsArrayTypeDeserializer;
 import tools.jackson.databind.jsontype.impl.AsPropertyTypeDeserializer;
@@ -43,6 +45,20 @@ public class AdditionalPropertyDeserializer extends AsArrayTypeDeserializer {
 				JsonTypeInfo.As.PROPERTY,
 				true);
 
+	}
+
+	private AdditionalPropertyDeserializer(AdditionalPropertyDeserializer src, BeanProperty property) {
+		super(src, property);
+		additionalPropertyObjectDeser = src.additionalPropertyObjectDeser;
+	}
+
+	/**
+	 * Keeps this deserializer for properties declared with a concrete type (e.g. EntityVO#location), the inherited
+	 * implementation would fall back to a plain {@link AsArrayTypeDeserializer}.
+	 */
+	@Override
+	public TypeDeserializer forProperty(BeanProperty prop) {
+		return (prop == _property) ? this : new AdditionalPropertyDeserializer(this, prop);
 	}
 
 	@Override
