@@ -54,6 +54,9 @@ class CoordinatesModuleTest {
 	private static final URI SUBSCRIPTION_ID = URI.create("urn:ngsi-ld:Subscription:geo");
 	private static final String POINT_ARRAY = "[8.68,49.4]";
 	private static final String POLYGON_ARRAY = "[[[0,0],[0,1],[1,1],[0,0]]]";
+	private static final String INVALID_JSON = "not valid JSON";
+	private static final String TRAILING_CONTENT = "Trailing content";
+	private static final String NOT_AN_ARRAY = "not an array";
 
 	@DisplayName("GeoQueries are deserialized with their coordinates.")
 	@ParameterizedTest
@@ -101,6 +104,15 @@ class CoordinatesModuleTest {
 	void rejectsInvalidCoordinates(String coordinates) {
 		String json = "{\"geometry\":\"Point\",\"coordinates\":" + coordinates + "}";
 		assertThrows(MismatchedInputException.class, () -> OBJECT_MAPPER.readValue(json, GeoQueryVO.class));
+	}
+
+	@DisplayName("Invalid String coordinates are rejected with the matching reason.")
+	@ParameterizedTest
+	@MethodSource("invalidStringCoordinates")
+	void reportsInvalidStringCoordinates(String coordinates, String expectedReason) {
+		MismatchedInputException exception = assertThrows(MismatchedInputException.class,
+				() -> OBJECT_MAPPER.readValue(geoQuery(coordinates), GeoQueryVO.class));
+		assertTrue(exception.getOriginalMessage().contains(expectedReason), exception.getOriginalMessage());
 	}
 
 	@DisplayName("Numeric coordinates are written as bare numbers.")
@@ -161,6 +173,15 @@ class CoordinatesModuleTest {
 								polygon(ring(position(2, 2), position(2, 3), position(3, 3), position(2, 2)))))),
 				Arguments.of(geoQuery(NEAR, "Point", "[]"), new GeoQueryVO().georel(NEAR).geometry("Point")),
 				Arguments.of(geoQuery(NEAR, "Point", "\"[]\""), new GeoQueryVO().georel(NEAR).geometry("Point"))
+		);
+	}
+
+	private static Stream<Arguments> invalidStringCoordinates() {
+		return Stream.of(
+				Arguments.of("\"8.68,49.4]\"", INVALID_JSON),
+				Arguments.of("\"[8.68,49.4\"", INVALID_JSON),
+				Arguments.of("\"[8.68,49.4] 1\"", TRAILING_CONTENT),
+				Arguments.of("\"5\"", NOT_AN_ARRAY)
 		);
 	}
 

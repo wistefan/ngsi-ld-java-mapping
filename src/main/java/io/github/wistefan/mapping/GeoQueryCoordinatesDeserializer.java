@@ -3,7 +3,6 @@ package io.github.wistefan.mapping;
 import org.fiware.ngsi.model.GeoQueryCoordinatesInnerVO;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.JsonParser;
-import tools.jackson.core.JsonToken;
 import tools.jackson.databind.DeserializationContext;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.JsonNode;
@@ -37,14 +36,19 @@ public class GeoQueryCoordinatesDeserializer extends StdDeserializer<List<GeoQue
 	}
 
 	private JsonNode parseString(String text, DeserializationContext ctxt) {
+		JsonNode node;
+		boolean trailingContent;
+		// only the parse is guarded, so the mismatches reported below keep their own message
 		try (JsonParser parser = ctxt.createParser(text)) {
-			JsonNode node = ctxt.readTree(parser);
-			if (parser.nextToken() != null) {
-				return ctxt.reportInputMismatch(this, "Trailing content in GeoQuery coordinates string: %s", text);
-			}
-			return node;
+			node = ctxt.readTree(parser);
+			trailingContent = parser.nextToken() != null;
 		} catch (JacksonException e) {
-			return ctxt.reportInputMismatch(this, "GeoQuery coordinates string is not valid JSON: %s", text);
+			return ctxt.reportInputMismatch(this, "GeoQuery coordinates string is not valid JSON: %s (%s)", text,
+					e.getOriginalMessage());
 		}
+		if (trailingContent) {
+			return ctxt.reportInputMismatch(this, "Trailing content in GeoQuery coordinates string: %s", text);
+		}
+		return node;
 	}
 }
