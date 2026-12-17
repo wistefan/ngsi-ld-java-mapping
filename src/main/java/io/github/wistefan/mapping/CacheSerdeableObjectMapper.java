@@ -25,6 +25,7 @@ public class CacheSerdeableObjectMapper extends JsonMapper {
                 .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
                 .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
                 .enable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
+                .addModule(new CoordinatesModule())
                 .findAndAddModules());
     }
 }
