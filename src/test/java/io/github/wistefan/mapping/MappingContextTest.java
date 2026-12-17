@@ -149,10 +149,14 @@ class MappingContextTest {
 				Arguments.of("bean property", (EscapedValueReader) mapper -> mapper.readValue(ESCAPED_ENTITY, EntityVO.class).getAtContext()));
 	}
 
-	@DisplayName("GeoQueries are deserialized through the GeoQueryDeserializer.")
+	@DisplayName("GeoQueries are deserialized with their coordinates.")
 	@Test
 	void deserializesGeoQuery() throws Exception {
-		assertEquals(new GeoQueryVO(), objectMapper.readValue(GEO_QUERY, GeoQueryVO.class), "An empty GeoQuery should be returned.");
+		GeoQueryVO expected = new GeoQueryVO()
+				.georel("near;maxDistance==2000")
+				.geometry("Point")
+				.coordinates(List.of(new GeoQueryNumericCoordinate(8.68), new GeoQueryNumericCoordinate(49.4)));
+		assertEquals(expected, objectMapper.readValue(GEO_QUERY, GeoQueryVO.class), "The GeoQuery should keep its coordinates.");
 	}
 
 	@DisplayName("Additional properties are resolved through the AdditionalPropertyMixin.")
