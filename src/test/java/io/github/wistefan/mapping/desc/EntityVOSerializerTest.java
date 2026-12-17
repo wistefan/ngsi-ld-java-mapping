@@ -119,7 +119,11 @@ public class EntityVOSerializerTest {
         // generated geometry VOs inherit Object#equals, so the location is compared by its coordinates
         PolygonVO location = Assertions.assertInstanceOf(PolygonVO.class, readBack.getLocation());
         Assertions.assertEquals(((PolygonVO) registration.getLocation()).getCoordinates(), location.getCoordinates());
-        Assertions.assertEquals(registration.location(null), readBack.location(null));
+
+        // drop the already-checked locations so the remaining fields can be compared with equals
+        registration.setLocation(null);
+        readBack.setLocation(null);
+        Assertions.assertEquals(registration, readBack);
     }
 
     @SuppressWarnings("unchecked")
